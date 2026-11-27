@@ -40,3 +40,16 @@ class Lesson(models.Model):
     
     class Meta:
         ordering = ['day', 'pair']
+       
+
+class Memory(models.Model):
+    title = models.CharField(max_length=160)
+    event_date = models.CharField(max_length=60)
+    description = models.TextField()
+    image = models.ImageField(upload_to='memories/%Y/%m')
+    created_at = models.DateTimeField(auto_now_add=True)
+    likes = models.ManyToManyField(User, related_name='memory_likes', blank=True)
+
+
+class Meta:
+    ordering = ['-created_at']
