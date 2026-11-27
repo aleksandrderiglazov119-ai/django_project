@@ -30,7 +30,7 @@ class Lesson(models.Model):
 
     week = models.CharField(max_length=15, choices=WEEK_CHOICES, default='both')
     day = models.IntegerField(choices=DAYS_OF_WEEK)
-    pair - models.PositiveSmallIntegerField(default=1)
+    pair = models.PositiveSmallIntegerField(default=1)
     subject = models.CharField(max_length=200)
     lesson_type = models.CharField(max_length=30, choices=TYPE_CHOICES, default='Лекция')
     room = models.CharField(max_length=80)
@@ -40,7 +40,23 @@ class Lesson(models.Model):
     
     class Meta:
         ordering = ['day', 'pair']
+
+
+class Announcement(models.Model):
+    TAG_CHOICES = [
+        ('Важно', 'Важно'),
+        ('Дедлайн', 'Дедлайн'),
+        ('Инфо', 'Инфо'),
+    ]
+    title = models.CharField(max_length=200)
+    body = models.TextField()
+    tag = models.CharField(max_length=20, choices=TAG_CHOICES, default='Важно')
+    pinned = models.BooleanField(default=False)
+    created_at = models.BooleanField(auto_now_add=True)
+    read_by = models.ManyToManyField(User, related_name='read_announcements', blank=True)
        
+    class Meta:
+        ordering = ['-pinned', '-created_at']
 
 class Memory(models.Model):
     title = models.CharField(max_length=160)
