@@ -46,6 +46,7 @@ def index(request):
         'selected_week': week,
         'selected_day': day,
         'selected_subgroup': subgroup,
+        'subgroups': Lesson.SUBGROUP_CHOICES,
         'days': Lesson.DAYS_OF_WEEK,
         'announcements': announcements,
         'unread_count': unread_count,

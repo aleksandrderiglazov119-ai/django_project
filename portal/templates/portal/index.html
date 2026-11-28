@@ -150,13 +150,29 @@
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 glass-panel p-5 sm:p-6 rounded-3xl border border-white shadow-sm">
                 <div>
                     <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Расписание занятий</h2>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-1 font-medium">Выберите неделю (числитель / знаменатель) и день недели</p>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1 font-medium">Выберите неделю, день и подгруппу для просмотра</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <div class="inline-flex p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/70">
-                        <a href="?week=numerator&day={{ selected_day }}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all {% if selected_week == 'numerator' %}bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/25{% else %}text-slate-600 hover:text-slate-900{% endif %}">Числитель</a>
-                        <a href="?week=denominator&day={{ selected_day }}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all {% if selected_week == 'denominator' %}bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/25{% else %}text-slate-600 hover:text-slate-900{% endif %}">Знаменатель</a>
+                
+                <div class="flex flex-col sm:flex-row flex-wrap items-center gap-3">
+                    <!-- Переключатель недель -->
+                    <div class="inline-flex p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/70 shadow-inner">
+                        <a href="?week=numerator&day={{ selected_day }}&subgroup={{ selected_subgroup }}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all {% if selected_week == 'numerator' %}bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/25{% else %}text-slate-600 hover:text-slate-900{% endif %}">Числитель</a>
+                        <a href="?week=denominator&day={{ selected_day }}&subgroup={{ selected_subgroup }}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all {% if selected_week == 'denominator' %}bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/25{% else %}text-slate-600 hover:text-slate-900{% endif %}">Знаменатель</a>
                     </div>
+
+                    <!-- Жестко прописанный переключатель подгрупп -->
+                    <div class="inline-flex p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/70 shadow-inner">
+                        <a href="?week={{ selected_week }}&day={{ selected_day }}&subgroup=0" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all {% if selected_subgroup == 0 %}bg-white text-indigo-700 shadow-sm{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+                            Вся группа
+                        </a>
+                        <a href="?week={{ selected_week }}&day={{ selected_day }}&subgroup=1" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all {% if selected_subgroup == 1 %}bg-white text-indigo-700 shadow-sm{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+                            1 подгруппа
+                        </a>
+                        <a href="?week={{ selected_week }}&day={{ selected_day }}&subgroup=2" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all {% if selected_subgroup == 2 %}bg-white text-indigo-700 shadow-sm{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+                            2 подгруппа
+                        </a>
+                    </div>
+
                     {% if is_headman %}
                     <button type="button" onclick="openModal('modal-add-lesson')" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-indigo-500/20 transition cursor-pointer">
                         <i data-lucide="plus" class="w-4 h-4"></i> Добавить пару
@@ -168,7 +184,7 @@
             <!-- Дни недели -->
             <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
                 {% for day_code, day_name in days %}
-                <a href="?week={{ selected_week }}&day={{ day_code }}" class="flex flex-col items-center justify-center py-3 px-2 rounded-2xl border transition-all duration-200 {% if selected_day == day_code %}bg-gradient-to-br from-indigo-600 via-brand-600 to-purple-600 text-white border-transparent shadow-lg shadow-indigo-500/25 scale-[1.02]{% else %}bg-white/90 text-slate-700 border-white hover:border-indigo-200 hover:bg-indigo-50/40 shadow-xs{% endif %}">
+                <a href="?week={{ selected_week }}&day={{ day_code }}&subgroup={{ selected_subgroup }}" class="flex flex-col items-center justify-center py-3 px-2 rounded-2xl border transition-all duration-200 {% if selected_day == day_code %}bg-gradient-to-br from-indigo-600 via-brand-600 to-purple-600 text-white border-transparent shadow-lg shadow-indigo-500/25 scale-[1.02]{% else %}bg-white/90 text-slate-700 border-white hover:border-indigo-200 hover:bg-indigo-50/40 shadow-xs{% endif %}">
                     <span class="text-sm font-extrabold tracking-wider uppercase">{{ day_name|slice:":2" }}</span>
                     <span class="text-[10px] sm:text-xs opacity-85 mt-0.5 hidden sm:inline font-medium">{{ day_name }}</span>
                 </a>
@@ -189,7 +205,7 @@
                                 <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white shadow-xs flex items-center justify-center text-sm">{{ lesson.pair }}</span> пара
                             </span>
                             <span class="text-xs font-semibold text-slate-500 sm:mt-1.5">
-                                {% if lesson.pair == 1 %}08:30 – 10:05{% elif lesson.pair == 2 %}10:15 – 11:50{% elif lesson.pair == 3 %}12:30 – 14:05{% elif lesson.pair == 4 %}14:15 – 15:50{% elif lesson.pair == 5 %}16:00 – 17:35{% else %}17:45 – 19:20{% endif %}
+                                {{ lesson.start_time }} – {{ lesson.end_time }}
                             </span>
                         </div>
                         <div class="flex-1 min-w-0">
@@ -204,6 +220,7 @@
                                     <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i> {{ lesson.room }}
                                 </span>
                                 <span class="text-[11px] font-semibold text-slate-400">{{ lesson.get_week_display }}</span>
+                                <span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">{{ lesson.get_subgroup_display }}</span>
                             </div>
                             <h3 class="text-lg sm:text-xl font-extrabold tracking-tight {% if lesson.status == 'cancelled' %}text-slate-400 line-through{% else %}text-slate-900{% endif %}">
                                 {{ lesson.subject }}
@@ -233,7 +250,7 @@
                         <a href="{% url 'set_lesson_status' lesson.pk 'replaced' %}" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition {% if lesson.status == 'replaced' %}bg-amber-500 text-white border-amber-500{% else %}bg-white text-amber-700 border-amber-200 hover:bg-amber-50{% endif %}">Замена</a>
                         <a href="{% url 'set_lesson_status' lesson.pk 'cancelled' %}" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition {% if lesson.status == 'cancelled' %}bg-rose-600 text-white border-rose-600{% else %}bg-white text-rose-700 border-rose-200 hover:bg-rose-50{% endif %}">Отмена</a>
 
-                        <button type="button" onclick="openEditLessonModal('{{ lesson.pk }}', '{{ lesson.week }}', '{{ lesson.day }}', '{{ lesson.pair }}', '{{ lesson.lesson_type }}', '{{ lesson.subject|escapejs }}', '{{ lesson.room|escapejs }}', '{{ lesson.teacher|escapejs }}', '{{ lesson.status }}', '{{ lesson.note|escapejs }}')"
+                        <button type="button" onclick="openEditLessonModal('{{ lesson.pk }}', '{{ lesson.week }}', '{{ lesson.day }}', '{{ lesson.pair }}', '{{ lesson.lesson_type }}', '{{ lesson.subject|escapejs }}', '{{ lesson.room|escapejs }}', '{{ lesson.teacher|escapejs }}', '{{ lesson.status }}', '{{ lesson.note|escapejs }}', '{{ lesson.subgroup }}', '{{ lesson.start_time }}', '{{ lesson.end_time }}')"
                             class="ml-auto inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition cursor-pointer">
                             <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Изменить
                         </button>
@@ -430,17 +447,28 @@
                         {% endfor %}
                     </select>
                 </div>
+                
+                <div class="grid grid-cols-3 gap-2.5">
+                    <input type="number" name="pair" min="1" max="6" value="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Пара (1-6)">
+                    <input type="text" name="start_time" value="08:30" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-center" placeholder="Начало">
+                    <input type="text" name="end_time" value="10:05" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-center" placeholder="Конец">
+                </div>
+                <select name="subgroup" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                    <option value="0">Вся группа</option>
+                    <option value="1">1 подгруппа</option>
+                    <option value="2">2 подгруппа</option>
+                </select>
+
                 <div class="grid grid-cols-2 gap-2.5">
-                    <input type="number" name="pair" min="1" max="6" value="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Номер пары (1-6)">
                     <select name="lesson_type" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
                         <option value="Лекция">Лекция</option>
                         <option value="Практика">Практика</option>
                         <option value="Лабораторная">Лабораторная</option>
                     </select>
+                    <input type="text" name="room" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Аудитория">
                 </div>
                 <input type="text" name="subject" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Название предмета">
                 <input type="text" name="teacher" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Преподаватель">
-                <input type="text" name="room" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Аудитория">
                 <input type="hidden" name="status" value="normal">
                 <input type="text" name="note" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Примечание (необязательно)">
                 <div class="flex justify-end gap-2 pt-2">
@@ -467,17 +495,28 @@
                         {% for code, name in days %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
                     </select>
                 </div>
-                <div class="grid grid-cols-2 gap-2.5">
+                
+                <div class="grid grid-cols-3 gap-2.5">
                     <input id="edit-pair" type="number" name="pair" min="1" max="6" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    <input id="edit-start_time" type="text" name="start_time" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-center">
+                    <input id="edit-end_time" type="text" name="end_time" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-center">
+                </div>
+                <select id="edit-subgroup" name="subgroup" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                    <option value="0">Вся группа</option>
+                    <option value="1">1 подгруппа</option>
+                    <option value="2">2 подгруппа</option>
+                </select>
+
+                <div class="grid grid-cols-2 gap-2.5">
                     <select id="edit-type" name="lesson_type" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
                         <option value="Лекция">Лекция</option>
                         <option value="Практика">Практика</option>
                         <option value="Лабораторная">Лабораторная</option>
                     </select>
+                    <input id="edit-room" type="text" name="room" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
                 </div>
                 <input id="edit-subject" type="text" name="subject" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
                 <input id="edit-teacher" type="text" name="teacher" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
-                <input id="edit-room" type="text" name="room" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
                 <select id="edit-status" name="status" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
                     <option value="normal">По плану</option>
                     <option value="replaced">Замена</option>
@@ -543,7 +582,7 @@
         function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
         function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-        function openEditLessonModal(pk, week, day, pair, type, subject, room, teacher, status, note) {
+        function openEditLessonModal(pk, week, day, pair, type, subject, room, teacher, status, note, subgroup, start_time, end_time) {
             const form = document.getElementById('form-edit-lesson');
             form.action = `/lesson/${pk}/edit/`;
             document.getElementById('edit-week').value = week;
@@ -555,6 +594,11 @@
             document.getElementById('edit-teacher').value = teacher;
             document.getElementById('edit-status').value = status;
             document.getElementById('edit-note').value = note;
+            
+            document.getElementById('edit-subgroup').value = subgroup;
+            document.getElementById('edit-start_time').value = start_time;
+            document.getElementById('edit-end_time').value = end_time;
+            
             openModal('modal-edit-lesson');
         }
 
