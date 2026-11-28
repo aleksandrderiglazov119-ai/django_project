@@ -1,12 +1,17 @@
 ﻿from dataclasses import field, fields
 from django import forms
-from .models import Lesson, Announcement, Memory
+from .models import Lesson, Announcement, Memory, GroupInfo
 
+
+class GroupInfoForm(forms.ModelForm):
+    class Meta:
+        model = GroupInfo
+        fields = ['name', 'faculty']
 
 class LessonForm(forms.ModelForm):
     class Meta:
         model = Lesson
-        fields = ['week', 'day', 'pair', 'lesson_type', 'subject', 'room', 'teacher']
+        fields = ['week', 'day', 'pair', 'subgroup', 'start_time', 'end_time', 'lesson_type', 'subject', 'room', 'teacher', 'status', 'note']
 
 
 class AnnouncementForm(forms.ModelForm):

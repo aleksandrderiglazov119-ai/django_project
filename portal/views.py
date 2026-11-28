@@ -1,34 +1,75 @@
-﻿from calendar import week
+﻿from datetime import datetime
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth import logout
 from django.db.models import Q
-from .models import Lesson, Announcement ,Memory
-from .forms import LessonForm, AnnouncementForm, MemoryForm
-from django.http import JsonResponse
+from .models import GroupInfo, Lesson, Announcement, Memory
+from .forms import GroupInfoForm, LessonForm, AnnouncementForm, MemoryForm
+
 
 def is_headman(user):
-    return user.is_authenticated and (user.is_staff or user.groups.filter(name='Староста').exists())
+    return user.is_authenticated and (
+        user.is_staff or user.is_superuser or user.groups.filter(name='Староста').exists()
+    )
 
 
 def index(request):
     week = request.GET.get('week', 'numerator')
-    day = int(request.GET.get('day', 0))
-    lessons = Lesson.objects.filter(day=day).filter(Q(week='both') | Q(week=week)).order_by('pair')
+    today_idx = datetime.today().weekday()
+    default_day = today_idx if today_idx <= 5 else 0
+    try:
+        day = int(request.GET.get('day', default_day))
+    except ValueError:
+        day = default_day
+
+    try:
+        subgroup = int(request.GET.get('subgroup', 0))
+    except ValueError:
+        subgroup = 0
+
+    group_info, _ = GroupInfo.objects.get_or_create(id=1)
+    lessons = Lesson.objects.filter(day=day).filter(Q(week='both') | Q(week=week))
+    if subgroup in [1, 2]:
+        lessons = lessons.filter(Q(subgroup=0) | Q(subgroup=subgroup))
+    lessons = lessons.order_by('pair', 'subgroup')
+
     announcements = Announcement.objects.all()
     memories = Memory.objects.all()
 
+    unread_count = 0
+    if request.user.is_authenticated:
+        unread_count = announcements.exclude(read_by=request.user).count()
+
     return render(request, 'portal/index.html', {
+        'group_info': group_info,
         'lessons': lessons,
         'selected_week': week,
         'selected_day': day,
+        'selected_subgroup': subgroup,
         'days': Lesson.DAYS_OF_WEEK,
         'announcements': announcements,
+        'unread_count': unread_count,
         'memories': memories,
-        is_headman: is_headman(request.user),
+        'is_headman': is_headman(request.user),
         'lesson_form': LessonForm(),
         'announcement_form': AnnouncementForm(),
         'memory_form': MemoryForm(),
     })
+
+
+def logout_view(request):
+    logout(request)
+    return redirect('index')
+
+
+@login_required
+def update_group_info(request):
+    if is_headman(request.user) and request.method == 'POST':
+        group_info, _ = GroupInfo.objects.get_or_create(id=1)
+        form = GroupInfoForm(request.POST, instance=group_info)
+        if form.is_valid():
+            form.save()
+    return redirect(request.META.get('HTTP_REFERER', 'index'))
 
 
 @login_required
@@ -37,17 +78,39 @@ def add_lesson(request):
         form = LessonForm(request.POST)
         if form.is_valid():
             form.save()
-    return redirect('index')
+    return redirect(request.META.get('HTTP_REFERER', 'index'))
 
 
 @login_required
-def cycle_lesson_status(request, pk):
-    if is_headman(request.user):
+def edit_lesson(request, pk):
+    if is_headman(request.user) and request.method == 'POST':
         lesson = get_object_or_404(Lesson, pk=pk)
-        states = ['normal', 'replaced', 'cancelled']
-        lesson.status = states[(states.index(lesson.status) + 1) % len(states)]
+        form = LessonForm(request.POST, instance=lesson)
+        if form.is_valid():
+            form.save()
+    return redirect(request.META.get('HTTP_REFERER', 'index'))
+
+
+@login_required
+def set_lesson_status(request, pk, status):
+    if is_headman(request.user) and status in ['normal', 'replaced', 'cancelled']:
+        lesson = get_object_or_404(Lesson, pk=pk)
+        lesson.status = status
+        if status == 'normal':
+            lesson.note = ''
+        elif status == 'replaced' and not lesson.note:
+            lesson.note = 'Внимание: замена аудитории или преподавателя'
+        elif status == 'cancelled' and not lesson.note:
+            lesson.note = 'Занятие отменено'
         lesson.save()
-    return redirect('index')
+    return redirect(request.META.get('HTTP_REFERER', 'index'))
+
+
+@login_required
+def delete_lesson(request, pk):
+    if is_headman(request.user) and request.method == 'POST':
+        get_object_or_404(Lesson, pk=pk).delete()
+    return redirect(request.META.get('HTTP_REFERER', 'index'))
 
 
 @login_required
@@ -55,8 +118,25 @@ def add_announcement(request):
     if is_headman(request.user) and request.method == 'POST':
         form = AnnouncementForm(request.POST)
         if form.is_valid():
-            form.save()
-    return redirect('index')
+            ann = form.save()
+            ann.read_by.add(request.user)
+    return redirect(request.META.get('HTTP_REFERER', 'index'))
+
+
+@login_required
+def toggle_pin_announcement(request, pk):
+    if is_headman(request.user) and request.method == 'POST':
+        ann = get_object_or_404(Announcement, pk=pk)
+        ann.pinned = not ann.pinned
+        ann.save()
+    return redirect(request.META.get('HTTP_REFERER', 'index'))
+
+
+@login_required
+def delete_announcement(request, pk):
+    if is_headman(request.user) and request.method == 'POST':
+        get_object_or_404(Announcement, pk=pk).delete()
+    return redirect(request.META.get('HTTP_REFERER', 'index'))
 
 
 @login_required
@@ -66,16 +146,24 @@ def toggle_read(request, pk):
         ann.read_by.remove(request.user)
     else:
         ann.read_by.add(request.user)
-    return redirect('index')
+    return redirect(request.META.get('HTTP_REFERER', 'index'))
 
 
 @login_required
 def add_memory(request):
     if request.method == 'POST':
-        form = MemoryForm(request.POST)
+        form = MemoryForm(request.POST, request.FILES)
         if form.is_valid():
-            form.save()
-    return redirect('index')
+            mem = form.save()
+            mem.likes.add(request.user)
+    return redirect(request.META.get('HTTP_REFERER', 'index'))
+
+
+@login_required
+def delete_memory(request, pk):
+    if is_headman(request.user) and request.method == 'POST':
+        get_object_or_404(Memory, pk=pk).delete()
+    return redirect(request.META.get('HTTP_REFERER', 'index'))
 
 
 @login_required
@@ -85,24 +173,4 @@ def toggle_like(request, pk):
         mem.likes.remove(request.user)
     else:
         mem.likes.add(request.user)
-    return redirect('index')
-
-
-@login_required
-def add_lesson_ajax(request):
-    if is_headman(request.user) and request.method == 'POST':
-        form = LessonForm(request.POST)
-        if form.is_valid():
-            form.save()
-            return JsonResponse({'status': 'ok'})
-    return JsonResponse({'status': 'error'}, status=400)
-
-
-@login_required
-def add_announcement_ajax(request):
-    if is_headman(request.user) and request.method == 'POST':
-        form = AnnouncementForm(request.POST)
-        if form.is_valid():
-            form.save()
-            return JsonResponse({'status': 'ok'})
-    return JsonResponse({'status': 'error'}, status=400)
+    return redirect(request.META.get('HTTP_REFERER', 'index'))

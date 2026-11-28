@@ -4,9 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Портал группы | Университетский портал</title>
+    <title>Портал группы {{ group_info.name }} | Университетский портал</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
         tailwind.config = {
@@ -21,55 +21,90 @@
         }
     </script>
     <style>
-        body { background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); background-attachment: fixed; color: #0f172a; }
-        .fade-in { animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        body {
+            background-color: #f8fafc;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.14) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.12) 0px, transparent 50%),
+                radial-gradient(at 80% 100%, rgba(14, 165, 233, 0.10) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: #0f172a;
+        }
+        .fade-in { animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .hover-card { transition: all 0.3s ease; }
-        .hover-card:hover { transform: translateY(-4px); box-shadow: 0 12px 25px -5px rgba(0, 0, 0, 0.05); border-color: #c7d2fe; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+        .hover-card { transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
+        .hover-card:hover { transform: translateY(-4px); box-shadow: 0 20px 35px -12px rgba(79, 70, 229, 0.14); }
     </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased">
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
 
     <!-- Шапка -->
-    <header class="sticky top-0 z-40 bg-white/75 backdrop-blur-md shadow-sm border-b border-white">
+    <header class="sticky top-0 z-40 glass-panel border-b border-white/80 shadow-sm">
         <div class="max-w-6xl mx-auto px-4 sm:px-6">
             <div class="flex items-center justify-between h-16 sm:h-20 gap-3">
-                <div class="flex items-center gap-4 min-w-0">
-                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-indigo-600 text-white flex items-center justify-center shadow-glow shrink-0">
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-indigo-600 via-brand-600 to-purple-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/30 shrink-0 ring-2 ring-white">
                         <i data-lucide="graduation-cap" class="w-6 h-6"></i>
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-2 flex-wrap">
-                            <span class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">Портал группы</span>
-                            <span class="px-3 py-1 rounded-xl bg-brand-50/80 text-brand-700 font-bold text-xs sm:text-sm border border-brand-200/60 shadow-sm">ИВТ-302</span>
+                            <span class="text-lg sm:text-xl font-black bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-800 bg-clip-text text-transparent tracking-tight">Портал группы</span>
+                            {% if is_headman %}
+                                <button type="button" onclick="openModal('modal-edit-group')" title="Изменить название группы"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-gradient-to-r from-indigo-50 to-purple-50 hover:from-indigo-100 hover:to-purple-100 text-indigo-700 font-bold text-xs sm:text-sm border border-indigo-200/80 shadow-xs transition cursor-pointer">
+                                    <span>{{ group_info.name }}</span>
+                                    <i data-lucide="pencil" class="w-3 h-3"></i>
+                                </button>
+                            {% else %}
+                                <span class="px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-xs sm:text-sm border border-indigo-200/70">{{ group_info.name }}</span>
+                            {% endif %}
                         </div>
-                        <p class="text-xs text-slate-500 font-medium hidden sm:block">Факультет ИТ • 3 курс</p>
+                        <p class="text-xs text-slate-500 font-medium hidden sm:block truncate">{{ group_info.faculty }}</p>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="flex items-center gap-2.5 shrink-0">
                     {% if user.is_authenticated %}
                         {% if is_headman %}
-                        <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Режим старосты
-                        </span>
+                            <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/20">
+                                <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                                Режим старосты
+                            </span>
+                            <a href="/admin/" class="hidden md:inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/80 shadow-xs transition">
+                                Админка
+                            </a>
+                        {% else %}
+                            <span class="text-xs font-semibold text-slate-600 hidden sm:inline">{{ user.username }}</span>
                         {% endif %}
-                        <a href="{% url 'logout' %}" class="px-3 py-2 text-xs font-bold text-slate-500 hover:text-rose-600 transition-colors">Выйти</a>
+                        <a href="{% url 'logout' %}" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-rose-200 hover:bg-rose-50 text-xs font-bold text-slate-600 hover:text-rose-600 transition">
+                            Выйти
+                        </a>
                     {% else %}
-                        <a href="{% url 'login' %}" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-sm hover:bg-slate-800 transition-colors">Войти</a>
+                        <a href="{% url 'login' %}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-md transition">
+                            <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+                            Войти (Староста)
+                        </a>
                     {% endif %}
                 </div>
             </div>
 
             <!-- Вкладки -->
-            <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto pt-2">
-                <button onclick="switchTab('schedule')" id="tab-btn-schedule" class="inline-flex items-center gap-2 px-4 py-3 text-xs sm:text-sm border-b-2 border-brand-600 text-brand-600 font-bold whitespace-nowrap cursor-pointer">
+            <nav class="flex items-center gap-1 sm:gap-3 overflow-x-auto pt-1">
+                <button type="button" onclick="switchTab('schedule')" id="tab-btn-schedule" class="inline-flex items-center gap-2 px-4 py-3 text-xs sm:text-sm border-b-2 border-indigo-600 text-indigo-600 font-bold whitespace-nowrap cursor-pointer transition">
                     <i data-lucide="calendar-days" class="w-4 h-4"></i> Расписание
                 </button>
-                <button onclick="switchTab('announcements')" id="tab-btn-announcements" class="inline-flex items-center gap-2 px-4 py-3 text-xs sm:text-sm border-b-2 border-transparent text-slate-500 hover:text-brand-600 font-semibold whitespace-nowrap cursor-pointer">
+                <button type="button" onclick="switchTab('announcements')" id="tab-btn-announcements" class="inline-flex items-center gap-2 px-4 py-3 text-xs sm:text-sm border-b-2 border-transparent text-slate-500 hover:text-indigo-600 font-semibold whitespace-nowrap cursor-pointer transition">
                     <i data-lucide="megaphone" class="w-4 h-4"></i> Уведомления
+                    {% if unread_count > 0 %}
+                        <span class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-rose-600 text-white shadow-xs">{{ unread_count }}</span>
+                    {% endif %}
                 </button>
-                <button onclick="switchTab('memories')" id="tab-btn-memories" class="inline-flex items-center gap-2 px-4 py-3 text-xs sm:text-sm border-b-2 border-transparent text-slate-500 hover:text-brand-600 font-semibold whitespace-nowrap cursor-pointer">
+                <button type="button" onclick="switchTab('memories')" id="tab-btn-memories" class="inline-flex items-center gap-2 px-4 py-3 text-xs sm:text-sm border-b-2 border-transparent text-slate-500 hover:text-indigo-600 font-semibold whitespace-nowrap cursor-pointer transition">
                     <i data-lucide="images" class="w-4 h-4"></i> Памятные моменты
                 </button>
             </nav>
@@ -77,22 +112,53 @@
     </header>
 
     <!-- Основной контент -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
+
+        <!-- Hero-карточка группы -->
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-purple-950 text-white p-6 sm:p-8 shadow-xl shadow-indigo-950/15">
+            <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none"></div>
+            <div class="absolute -left-12 -bottom-12 w-56 h-56 rounded-full bg-purple-500/20 blur-3xl pointer-events-none"></div>
+            <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-indigo-200 mb-3">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span>Единое пространство группы {{ group_info.name }}</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Учёба, новости и лучшие моменты вместе</h1>
+                    <p class="text-xs sm:text-sm text-indigo-200/85 mt-1.5 max-w-xl">Актуальное расписание с заменами в реальном времени, важные объявления старосты и общий фотоархив.</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3 sm:p-4 text-center min-w-[82px]">
+                        <div class="text-xl sm:text-2xl font-black text-white">{{ lessons|length }}</div>
+                        <div class="text-[11px] text-indigo-200 font-medium mt-0.5">Пар в день</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3 sm:p-4 text-center min-w-[82px]">
+                        <div class="text-xl sm:text-2xl font-black text-amber-300">{{ announcements|length }}</div>
+                        <div class="text-[11px] text-indigo-200 font-medium mt-0.5">Объявлений</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3 sm:p-4 text-center min-w-[82px]">
+                        <div class="text-xl sm:text-2xl font-black text-emerald-300">{{ memories|length }}</div>
+                        <div class="text-[11px] text-indigo-200 font-medium mt-0.5">Фотографий</div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <!-- РАЗДЕЛ 1: РАСПИСАНИЕ -->
-        <section id="section-schedule" class="space-y-6 fade-in">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white/80 p-5 rounded-3xl border border-white shadow-sm">
+        <section id="section-schedule" class="space-y-5 fade-in">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 glass-panel p-5 sm:p-6 rounded-3xl border border-white shadow-sm">
                 <div>
-                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Расписание занятий</h2>
-                    <p class="text-sm text-slate-500 mt-1 font-medium">Выберите неделю и день для просмотра</p>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Расписание занятий</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1 font-medium">Выберите неделю (числитель / знаменатель) и день недели</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <div class="inline-flex p-1.5 rounded-2xl bg-slate-100 border border-slate-200/60 shadow-inner">
-                        <a href="?week=numerator&day={{ selected_day }}" class="px-4 py-2 rounded-xl text-sm font-bold transition-all {% if selected_week == 'numerator' %}bg-white text-brand-700 shadow-sm{% else %}text-slate-500 hover:text-slate-800{% endif %}">Числитель</a>
-                        <a href="?week=denominator&day={{ selected_day }}" class="px-4 py-2 rounded-xl text-sm font-bold transition-all {% if selected_week == 'denominator' %}bg-white text-brand-700 shadow-sm{% else %}text-slate-500 hover:text-slate-800{% endif %}">Знаменатель</a>
+                    <div class="inline-flex p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/70">
+                        <a href="?week=numerator&day={{ selected_day }}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all {% if selected_week == 'numerator' %}bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/25{% else %}text-slate-600 hover:text-slate-900{% endif %}">Числитель</a>
+                        <a href="?week=denominator&day={{ selected_day }}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all {% if selected_week == 'denominator' %}bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/25{% else %}text-slate-600 hover:text-slate-900{% endif %}">Знаменатель</a>
                     </div>
                     {% if is_headman %}
-                    <button onclick="document.getElementById('modal-add-lesson').classList.remove('hidden')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm transition cursor-pointer">
+                    <button type="button" onclick="openModal('modal-add-lesson')" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-indigo-500/20 transition cursor-pointer">
                         <i data-lucide="plus" class="w-4 h-4"></i> Добавить пару
                     </button>
                     {% endif %}
@@ -100,11 +166,11 @@
             </div>
 
             <!-- Дни недели -->
-            <div class="grid grid-cols-3 sm:grid-cols-6 gap-3">
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
                 {% for day_code, day_name in days %}
-                <a href="?week={{ selected_week }}&day={{ day_code }}" class="flex flex-col items-center justify-center py-3 px-2 rounded-2xl border transition-all duration-300 {% if selected_day == day_code %}bg-gradient-to-br from-brand-500 to-indigo-600 text-white border-transparent shadow-glow transform scale-[1.02]{% else %}bg-white text-slate-600 border-slate-200 hover:border-brand-300 hover:shadow-md{% endif %}">
+                <a href="?week={{ selected_week }}&day={{ day_code }}" class="flex flex-col items-center justify-center py-3 px-2 rounded-2xl border transition-all duration-200 {% if selected_day == day_code %}bg-gradient-to-br from-indigo-600 via-brand-600 to-purple-600 text-white border-transparent shadow-lg shadow-indigo-500/25 scale-[1.02]{% else %}bg-white/90 text-slate-700 border-white hover:border-indigo-200 hover:bg-indigo-50/40 shadow-xs{% endif %}">
                     <span class="text-sm font-extrabold tracking-wider uppercase">{{ day_name|slice:":2" }}</span>
-                    <span class="text-[10px] sm:text-xs opacity-80 mt-0.5 hidden sm:inline font-medium">{{ day_name }}</span>
+                    <span class="text-[10px] sm:text-xs opacity-85 mt-0.5 hidden sm:inline font-medium">{{ day_name }}</span>
                 </a>
                 {% endfor %}
             </div>
@@ -112,147 +178,360 @@
             <!-- Список пар -->
             <div class="space-y-4">
                 {% for lesson in lessons %}
-                <div class="hover-card rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
-                    <div class="flex flex-col sm:flex-row sm:items-center gap-5">
-                        <div class="flex sm:flex-col items-center sm:items-start justify-between sm:justify-center sm:w-32 shrink-0 sm:border-r sm:border-slate-200/60 sm:pr-5">
-                            <span class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-brand-600">
-                                <span class="w-7 h-7 rounded-xl bg-brand-50 border border-brand-100 flex items-center justify-center text-sm">{{ lesson.pair }}</span> пара
+                <div class="hover-card relative overflow-hidden rounded-3xl border p-5 sm:p-6 shadow-sm
+                    {% if lesson.status == 'cancelled' %}border-rose-200 bg-rose-50/60
+                    {% elif lesson.status == 'replaced' %}border-amber-300 bg-amber-50/50
+                    {% else %}border-white bg-white/95{% endif %}">
+                    <div class="absolute left-0 top-0 bottom-0 w-1.5 {% if lesson.status == 'cancelled' %}bg-rose-500{% elif lesson.status == 'replaced' %}bg-amber-500{% elif lesson.lesson_type == 'Лекция' %}bg-sky-500{% elif lesson.lesson_type == 'Практика' %}bg-emerald-500{% else %}bg-purple-500{% endif %}"></div>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-5 pl-1">
+                        <div class="flex sm:flex-col items-center sm:items-start justify-between sm:justify-center sm:w-36 shrink-0 sm:border-r sm:border-slate-200/70 sm:pr-5">
+                            <span class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-indigo-600">
+                                <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white shadow-xs flex items-center justify-center text-sm">{{ lesson.pair }}</span> пара
+                            </span>
+                            <span class="text-xs font-semibold text-slate-500 sm:mt-1.5">
+                                {% if lesson.pair == 1 %}08:30 – 10:05{% elif lesson.pair == 2 %}10:15 – 11:50{% elif lesson.pair == 3 %}12:30 – 14:05{% elif lesson.pair == 4 %}14:15 – 15:50{% elif lesson.pair == 5 %}16:00 – 17:35{% else %}17:45 – 19:20{% endif %}
                             </span>
                         </div>
                         <div class="flex-1 min-w-0">
                             <div class="flex flex-wrap items-center gap-2 mb-2">
-                                <span class="px-3 py-1 rounded-lg text-xs font-bold bg-sky-50 text-sky-700 border border-sky-100">{{ lesson.lesson_type }}</span>
-                                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-slate-100/80 px-3 py-1 rounded-lg border border-slate-200/60">
+                                <span class="px-3 py-1 rounded-lg text-xs font-bold
+                                    {% if lesson.lesson_type == 'Лекция' %}bg-sky-50 text-sky-700 border border-sky-200/70
+                                    {% elif lesson.lesson_type == 'Практика' %}bg-emerald-50 text-emerald-700 border border-emerald-200/70
+                                    {% else %}bg-purple-50 text-purple-700 border border-purple-200/70{% endif %}">
+                                    {{ lesson.lesson_type }}
+                                </span>
+                                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-lg">
                                     <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i> {{ lesson.room }}
                                 </span>
+                                <span class="text-[11px] font-semibold text-slate-400">{{ lesson.get_week_display }}</span>
                             </div>
-                            <h3 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">{{ lesson.subject }}</h3>
+                            <h3 class="text-lg sm:text-xl font-extrabold tracking-tight {% if lesson.status == 'cancelled' %}text-slate-400 line-through{% else %}text-slate-900{% endif %}">
+                                {{ lesson.subject }}
+                            </h3>
                             <div class="flex items-center gap-2 text-sm font-medium text-slate-500 mt-1.5">
-                                <div class="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center"><i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i></div>
-                                {{ lesson.teacher }}
+                                <i data-lucide="user" class="w-4 h-4 text-slate-400"></i>
+                                <span>{{ lesson.teacher }}</span>
                             </div>
+
+                            {% if lesson.status == 'cancelled' %}
+                                <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-rose-100 text-rose-800 text-xs font-bold">
+                                    <i data-lucide="ban" class="w-3.5 h-3.5"></i>
+                                    <span>{{ lesson.note|default:"Занятие отменено" }}</span>
+                                </div>
+                            {% elif lesson.status == 'replaced' %}
+                                <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold">
+                                    <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+                                    <span>{{ lesson.note|default:"Замена в расписании" }}</span>
+                                </div>
+                            {% endif %}
                         </div>
                     </div>
+
+                    {% if is_headman %}
+                    <div class="flex flex-wrap items-center gap-2 pt-4 mt-4 border-t border-slate-100 pl-1">
+                        <a href="{% url 'set_lesson_status' lesson.pk 'normal' %}" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition {% if lesson.status == 'normal' %}bg-slate-900 text-white border-slate-900{% else %}bg-white text-slate-600 border-slate-200 hover:bg-slate-50{% endif %}">По плану</a>
+                        <a href="{% url 'set_lesson_status' lesson.pk 'replaced' %}" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition {% if lesson.status == 'replaced' %}bg-amber-500 text-white border-amber-500{% else %}bg-white text-amber-700 border-amber-200 hover:bg-amber-50{% endif %}">Замена</a>
+                        <a href="{% url 'set_lesson_status' lesson.pk 'cancelled' %}" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition {% if lesson.status == 'cancelled' %}bg-rose-600 text-white border-rose-600{% else %}bg-white text-rose-700 border-rose-200 hover:bg-rose-50{% endif %}">Отмена</a>
+
+                        <button type="button" onclick="openEditLessonModal('{{ lesson.pk }}', '{{ lesson.week }}', '{{ lesson.day }}', '{{ lesson.pair }}', '{{ lesson.lesson_type }}', '{{ lesson.subject|escapejs }}', '{{ lesson.room|escapejs }}', '{{ lesson.teacher|escapejs }}', '{{ lesson.status }}', '{{ lesson.note|escapejs }}')"
+                            class="ml-auto inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition cursor-pointer">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Изменить
+                        </button>
+
+                        <form method="post" action="{% url 'delete_lesson' lesson.pk %}" class="inline">
+                            {% csrf_token %}
+                            <button type="submit" class="p-1.5 rounded-xl text-rose-500 hover:bg-rose-50 transition cursor-pointer" title="Удалить пару">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </form>
+                    </div>
+                    {% endif %}
                 </div>
                 {% empty %}
-                <div class="bg-white/80 rounded-3xl border border-white p-12 text-center shadow-sm">
-                    <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4"><i data-lucide="coffee" class="w-8 h-8"></i></div>
-                    <h3 class="text-lg font-bold text-slate-800">Пар нет — свободный день</h3>
-                    <p class="text-sm text-slate-500 mt-1">Отдыхайте или займитесь проектами!</p>
+                <div class="glass-panel rounded-3xl border border-white p-12 text-center shadow-sm">
+                    <div class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-500 flex items-center justify-center mx-auto mb-4"><i data-lucide="coffee" class="w-8 h-8"></i></div>
+                    <h3 class="text-lg font-extrabold text-slate-800">Пар нет — свободный день</h3>
+                    <p class="text-sm text-slate-500 mt-1">На выбранный день занятий не запланировано.</p>
                 </div>
                 {% endfor %}
             </div>
         </section>
 
         <!-- РАЗДЕЛ 2: УВЕДОМЛЕНИЯ -->
-        <section id="section-announcements" class="hidden space-y-6 fade-in">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/80 p-5 rounded-3xl border border-white shadow-sm">
-                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Уведомления старосты</h2>
+        <section id="section-announcements" class="hidden space-y-5 fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 glass-panel p-5 sm:p-6 rounded-3xl border border-white shadow-sm">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Уведомления старосты</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Важные сообщения, дедлайны и отметки об ознакомлении</p>
+                </div>
                 {% if is_headman %}
-                <button onclick="document.getElementById('modal-add-ann').classList.remove('hidden')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm transition cursor-pointer">
+                <button type="button" onclick="openModal('modal-add-ann')" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-indigo-500/20 transition cursor-pointer self-start sm:self-auto">
                     <i data-lucide="plus" class="w-4 h-4"></i> Новое объявление
                 </button>
                 {% endif %}
             </div>
+
             <div class="grid grid-cols-1 gap-4">
                 {% for ann in announcements %}
-                <article class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 relative overflow-hidden">
-                    <div class="absolute left-0 top-0 bottom-0 w-1.5 {% if ann.pinned %}bg-brand-500{% else %}bg-slate-300{% endif %}"></div>
+                <article class="hover-card bg-white/95 rounded-3xl border {% if ann.pinned %}border-indigo-200 shadow-md shadow-indigo-500/5{% else %}border-white shadow-sm{% endif %} p-6 sm:p-7 relative overflow-hidden">
+                    <div class="absolute left-0 top-0 bottom-0 w-1.5 {% if ann.pinned %}bg-gradient-to-b from-indigo-500 to-purple-600{% else %}bg-slate-300{% endif %}"></div>
                     <div class="flex items-start justify-between gap-3 mb-3 pl-2">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="px-3 py-1 rounded-lg text-xs font-bold border {% if ann.tag == 'Важно' %}bg-rose-50 text-rose-700 border-rose-200{% elif ann.tag == 'Дедлайн' %}bg-amber-50 text-amber-700 border-amber-200{% else %}bg-blue-50 text-blue-700 border-blue-200{% endif %}">{{ ann.tag }}</span>
-                            {% if ann.pinned %}<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 text-xs font-bold border border-brand-100"><i data-lucide="pin" class="w-3.5 h-3.5"></i> Закреплено</span>{% endif %}
-                            <span class="text-xs font-medium text-slate-400">{{ ann.created_at|date:"d M Y, H:i" }}</span>
+                            <span class="px-3 py-1 rounded-lg text-xs font-bold border {% if ann.tag == 'Важно' %}bg-rose-50 text-rose-700 border-rose-200{% elif ann.tag == 'Дедлайн' %}bg-amber-50 text-amber-800 border-amber-200{% else %}bg-blue-50 text-blue-700 border-blue-200{% endif %}">{{ ann.tag }}</span>
+                            {% if ann.pinned %}<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100"><i data-lucide="pin" class="w-3.5 h-3.5"></i> Закреплено</span>{% endif %}
+                            <span class="text-xs font-medium text-slate-400">{{ ann.created_at|date:"d.m.Y H:i" }}</span>
                         </div>
+
+                        {% if is_headman %}
+                        <div class="flex items-center gap-1">
+                            <form method="post" action="{% url 'toggle_pin_announcement' ann.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" title="Закрепить / открепить" class="p-2 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer">
+                                    <i data-lucide="pin" class="w-4 h-4"></i>
+                                </button>
+                            </form>
+                            <form method="post" action="{% url 'delete_announcement' ann.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" title="Удалить объявление" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </form>
+                        </div>
+                        {% endif %}
                     </div>
+
                     <div class="pl-2">
                         <h3 class="text-lg font-extrabold text-slate-900 mb-2">{{ ann.title }}</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-line">{{ ann.body }}</p>
+                        <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-line mb-5">{{ ann.body }}</p>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+                            <span class="text-xs text-slate-500">Ознакомились: <strong class="text-slate-900">{{ ann.read_by.count }}</strong> чел.</span>
+                            {% if user.is_authenticated %}
+                            <form method="post" action="{% url 'toggle_read' ann.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer
+                                    {% if user in ann.read_by.all %}bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100{% else %}bg-gradient-to-r from-indigo-600 to-purple-600 text-white border-transparent shadow-sm{% endif %}">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                    <span>{% if user in ann.read_by.all %}Ознакомлен ✓{% else %}Отметить прочтение{% endif %}</span>
+                                </button>
+                            </form>
+                            {% else %}
+                            <a href="{% url 'login' %}" class="text-xs font-bold text-indigo-600 hover:underline">Войдите, чтобы отметить прочтение</a>
+                            {% endif %}
+                        </div>
                     </div>
                 </article>
                 {% empty %}
-                <div class="bg-white/80 rounded-3xl border border-white p-12 text-center text-sm font-medium text-slate-500 shadow-sm">Объявлений пока нет.</div>
+                <div class="glass-panel rounded-3xl border border-white p-12 text-center text-sm font-medium text-slate-500 shadow-sm">Объявлений от старосты пока нет.</div>
                 {% endfor %}
             </div>
         </section>
 
         <!-- РАЗДЕЛ 3: ПАМЯТНЫЕ МОМЕНТЫ -->
-        <section id="section-memories" class="hidden space-y-6 fade-in">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/80 p-5 rounded-3xl border border-white shadow-sm">
-                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Памятные моменты</h2>
+        <section id="section-memories" class="hidden space-y-5 fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 glass-panel p-5 sm:p-6 rounded-3xl border border-white shadow-sm">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Памятные моменты</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Фотоархив событий, выездов и студенческой жизни группы</p>
+                </div>
+                {% if user.is_authenticated %}
+                <button type="button" onclick="openModal('modal-add-memory')" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-indigo-500/20 transition cursor-pointer self-start sm:self-auto">
+                    <i data-lucide="camera" class="w-4 h-4"></i> Добавить фото
+                </button>
+                {% endif %}
             </div>
+
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {% for mem in memories %}
-                <div class="hover-card group bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
+                <div class="hover-card group bg-white/95 rounded-3xl border border-white overflow-hidden shadow-sm flex flex-col">
                     <div class="relative aspect-16/10 bg-slate-100 overflow-hidden">
-                        {% if mem.image %}<img src="{{ mem.image.url }}" alt="{{ mem.title }}" class="w-full h-full object-cover">{% else %}<div class="flex items-center justify-center h-full text-slate-400">Нет фото</div>{% endif %}
+                        {% if mem.image %}
+                            <img src="{{ mem.image.url }}" alt="{{ mem.title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        {% else %}
+                            <div class="flex items-center justify-center h-full text-slate-400 text-sm">Нет фото</div>
+                        {% endif %}
+
+                        {% if is_headman %}
+                        <form method="post" action="{% url 'delete_memory' mem.pk %}" class="absolute top-3 right-3">
+                            {% csrf_token %}
+                            <button type="submit" title="Удалить фото" class="p-2 rounded-xl bg-black/55 hover:bg-rose-600 text-white backdrop-blur-xs transition cursor-pointer">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </form>
+                        {% endif %}
                     </div>
                     <div class="p-6 flex-1 flex flex-col justify-between">
                         <div>
-                            <div class="inline-block px-2.5 py-1 rounded-md bg-brand-50 text-brand-700 text-xs font-bold mb-3 border border-brand-100">{{ mem.event_date }}</div>
+                            <div class="inline-block px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold mb-2.5 border border-indigo-100">{{ mem.event_date }}</div>
                             <h3 class="text-lg font-extrabold text-slate-900 mb-2 leading-tight">{{ mem.title }}</h3>
-                            <p class="text-sm text-slate-600 leading-relaxed">{{ mem.description }}</p>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-4">{{ mem.description }}</p>
+                        </div>
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                            {% if user.is_authenticated %}
+                            <form method="post" action="{% url 'toggle_like' mem.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer
+                                    {% if user in mem.likes.all %}bg-rose-50 text-rose-600 border border-rose-200/70{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">
+                                    <span>♥</span>
+                                    <span>{{ mem.likes.count }}</span>
+                                </button>
+                            </form>
+                            {% else %}
+                            <span class="text-xs font-bold text-slate-500">♥ {{ mem.likes.count }}</span>
+                            {% endif %}
                         </div>
                     </div>
                 </div>
                 {% empty %}
-                <div class="col-span-full bg-white/80 rounded-3xl border border-white p-12 text-center text-sm font-medium text-slate-500 shadow-sm">Фотографий пока нет.</div>
+                <div class="col-span-full glass-panel rounded-3xl border border-white p-12 text-center text-sm font-medium text-slate-500 shadow-sm">Фотографий пока нет. Загрузите первый памятный момент!</div>
                 {% endfor %}
             </div>
         </section>
 
     </main>
 
-    <!-- МОДАЛЬНОЕ ОКНО: ДОБАВИТЬ ПАРУ -->
-    <div id="modal-add-lesson" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl fade-in">
-            <h3 class="text-lg font-bold text-slate-900 mb-4">Добавить пару</h3>
-            <form id="form-add-lesson" onsubmit="submitLesson(event)" class="space-y-3">
+    <!-- МОДАЛКА: НАСТРОЙКИ ГРУППЫ -->
+    <div id="modal-edit-group" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl fade-in">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-4">Настройки группы</h3>
+            <form method="post" action="{% url 'update_group_info' %}" class="space-y-3.5">
                 {% csrf_token %}
-                <select name="week" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
-                    <option value="both">Обе недели</option>
-                    <option value="numerator">Числитель</option>
-                    <option value="denominator">Знаменатель</option>
-                </select>
-                <select name="day" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
-                    {% for code, name in days %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
-                </select>
-                <input type="number" name="pair" min="1" max="6" value="1" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" placeholder="Номер пары">
-                <input type="text" name="subject" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" placeholder="Название предмета">
-                <input type="text" name="teacher" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" placeholder="Преподаватель">
-                <input type="text" name="room" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" placeholder="Аудитория">
-                <select name="lesson_type" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
-                    <option value="Лекция">Лекция</option>
-                    <option value="Практика">Практика</option>
-                    <option value="Лабораторная">Лабораторная</option>
-                </select>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Название / номер группы</label>
+                    <input type="text" name="name" value="{{ group_info.name }}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Факультет и курс</label>
+                    <input type="text" name="faculty" value="{{ group_info.faculty }}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                </div>
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="document.getElementById('modal-add-lesson').classList.add('hidden')" class="px-4 py-2 text-sm font-bold text-slate-500">Отмена</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-bold shadow-sm">Сохранить</button>
+                    <button type="button" onclick="closeModal('modal-edit-group')" class="px-4 py-2 text-sm font-bold text-slate-500 cursor-pointer">Отмена</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold shadow-sm cursor-pointer">Сохранить</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- МОДАЛЬНОЕ ОКНО: ДОБАВИТЬ ОБЪЯВЛЕНИЕ -->
-    <div id="modal-add-ann" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl fade-in">
-            <h3 class="text-lg font-bold text-slate-900 mb-4">Новое объявление</h3>
-            <form id="form-add-ann" onsubmit="submitAnn(event)" class="space-y-3">
+    <!-- МОДАЛКА: ДОБАВИТЬ ПАРУ -->
+    <div id="modal-add-lesson" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl fade-in">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-4">Добавить пару в расписание</h3>
+            <form method="post" action="{% url 'add_lesson' %}" class="space-y-3">
                 {% csrf_token %}
-                <input type="text" name="title" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" placeholder="Заголовок">
-                <textarea name="body" required rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" placeholder="Текст сообщения"></textarea>
-                <select name="tag" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <select name="week" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                        <option value="both">Обе недели</option>
+                        <option value="numerator" {% if selected_week == 'numerator' %}selected{% endif %}>Числитель</option>
+                        <option value="denominator" {% if selected_week == 'denominator' %}selected{% endif %}>Знаменатель</option>
+                    </select>
+                    <select name="day" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                        {% for code, name in days %}
+                            <option value="{{ code }}" {% if selected_day == code %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <input type="number" name="pair" min="1" max="6" value="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Номер пары (1-6)">
+                    <select name="lesson_type" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                        <option value="Лекция">Лекция</option>
+                        <option value="Практика">Практика</option>
+                        <option value="Лабораторная">Лабораторная</option>
+                    </select>
+                </div>
+                <input type="text" name="subject" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Название предмета">
+                <input type="text" name="teacher" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Преподаватель">
+                <input type="text" name="room" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Аудитория">
+                <input type="hidden" name="status" value="normal">
+                <input type="text" name="note" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Примечание (необязательно)">
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-add-lesson')" class="px-4 py-2 text-sm font-bold text-slate-500 cursor-pointer">Отмена</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold shadow-sm cursor-pointer">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА: РЕДАКТИРОВАТЬ ПАРУ -->
+    <div id="modal-edit-lesson" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl fade-in">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-4">Редактировать занятие</h3>
+            <form id="form-edit-lesson" method="post" action="" class="space-y-3">
+                {% csrf_token %}
+                <div class="grid grid-cols-2 gap-2.5">
+                    <select id="edit-week" name="week" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                        <option value="both">Обе недели</option>
+                        <option value="numerator">Числитель</option>
+                        <option value="denominator">Знаменатель</option>
+                    </select>
+                    <select id="edit-day" name="day" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                        {% for code, name in days %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <input id="edit-pair" type="number" name="pair" min="1" max="6" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    <select id="edit-type" name="lesson_type" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                        <option value="Лекция">Лекция</option>
+                        <option value="Практика">Практика</option>
+                        <option value="Лабораторная">Лабораторная</option>
+                    </select>
+                </div>
+                <input id="edit-subject" type="text" name="subject" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
+                <input id="edit-teacher" type="text" name="teacher" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
+                <input id="edit-room" type="text" name="room" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
+                <select id="edit-status" name="status" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                    <option value="normal">По плану</option>
+                    <option value="replaced">Замена</option>
+                    <option value="cancelled">Отмена</option>
+                </select>
+                <input id="edit-note" type="text" name="note" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Комментарий к замене/отмене">
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-edit-lesson')" class="px-4 py-2 text-sm font-bold text-slate-500 cursor-pointer">Отмена</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold shadow-sm cursor-pointer">Обновить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА: ДОБАВИТЬ ОБЪЯВЛЕНИЕ -->
+    <div id="modal-add-ann" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl fade-in">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-4">Новое объявление старосты</h3>
+            <form method="post" action="{% url 'add_announcement' %}" class="space-y-3">
+                {% csrf_token %}
+                <input type="text" name="title" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Заголовок">
+                <textarea name="body" required rows="3" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Текст сообщения"></textarea>
+                <select name="tag" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
                     <option value="Важно">Важно</option>
                     <option value="Дедлайн">Дедлайн</option>
                     <option value="Инфо">Инфо</option>
                 </select>
-                <label class="flex items-center gap-2 text-sm text-slate-700">
-                    <input type="checkbox" name="pinned" value="True" class="rounded text-brand-600"> Закрепить
+                <label class="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
+                    <input type="checkbox" name="pinned" class="rounded text-indigo-600"> Закрепить сверху
                 </label>
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="document.getElementById('modal-add-ann').classList.add('hidden')" class="px-4 py-2 text-sm font-bold text-slate-500">Отмена</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-bold shadow-sm">Опубликовать</button>
+                    <button type="button" onclick="closeModal('modal-add-ann')" class="px-4 py-2 text-sm font-bold text-slate-500 cursor-pointer">Отмена</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold shadow-sm cursor-pointer">Опубликовать</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА: ДОБАВИТЬ ПАМЯТНЫЙ МОМЕНТ -->
+    <div id="modal-add-memory" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl fade-in">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-4">Добавить памятный момент</h3>
+            <form method="post" action="{% url 'add_memory' %}" enctype="multipart/form-data" class="space-y-3">
+                {% csrf_token %}
+                <input type="text" name="title" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Название события">
+                <input type="text" name="event_date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Дата (например: 15 октября 2026)">
+                <textarea name="description" required rows="2" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Описание воспоминания"></textarea>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Выберите фотографию</label>
+                    <input type="file" name="image" accept="image/*" required class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-add-memory')" class="px-4 py-2 text-sm font-bold text-slate-500 cursor-pointer">Отмена</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold shadow-sm cursor-pointer">Загрузить</button>
                 </div>
             </form>
         </div>
@@ -261,48 +540,42 @@
     <script>
         lucide.createIcons();
 
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        function openEditLessonModal(pk, week, day, pair, type, subject, room, teacher, status, note) {
+            const form = document.getElementById('form-edit-lesson');
+            form.action = `/lesson/${pk}/edit/`;
+            document.getElementById('edit-week').value = week;
+            document.getElementById('edit-day').value = day;
+            document.getElementById('edit-pair').value = pair;
+            document.getElementById('edit-type').value = type;
+            document.getElementById('edit-subject').value = subject;
+            document.getElementById('edit-room').value = room;
+            document.getElementById('edit-teacher').value = teacher;
+            document.getElementById('edit-status').value = status;
+            document.getElementById('edit-note').value = note;
+            openModal('modal-edit-lesson');
+        }
+
         function switchTab(tabName) {
+            localStorage.setItem('portal_active_tab', tabName);
             ['schedule', 'announcements', 'memories'].forEach(t => {
                 document.getElementById(`section-${t}`).classList.add('hidden');
                 const btn = document.getElementById(`tab-btn-${t}`);
-                btn.classList.remove('border-brand-600', 'text-brand-600', 'font-bold');
+                btn.classList.remove('border-indigo-600', 'text-indigo-600', 'font-bold');
                 btn.classList.add('border-transparent', 'text-slate-500', 'font-semibold');
             });
             document.getElementById(`section-${tabName}`).classList.remove('hidden');
             const activeBtn = document.getElementById(`tab-btn-${tabName}`);
             activeBtn.classList.remove('border-transparent', 'text-slate-500', 'font-semibold');
-            activeBtn.classList.add('border-brand-600', 'text-brand-600', 'font-bold');
+            activeBtn.classList.add('border-indigo-600', 'text-indigo-600', 'font-bold');
             lucide.createIcons();
         }
 
-        // Отправка формы пары
-        async function submitLesson(e) {
-            e.preventDefault();
-            const form = e.target;
-            const response = await fetch('/api/lessons/add/', {
-                method: 'POST',
-                body: new FormData(form)
-            });
-            if (response.ok) {
-                window.location.reload();
-            } else {
-                alert('Ошибка при добавлении пары. Проверьте консоль.');
-            }
-        }
-
-        // Отправка формы объявления
-        async function submitAnn(e) {
-            e.preventDefault();
-            const form = e.target;
-            const response = await fetch('/api/announcements/add/', {
-                method: 'POST',
-                body: new FormData(form)
-            });
-            if (response.ok) {
-                window.location.reload();
-            } else {
-                alert('Ошибка при добавлении объявления.');
-            }
+        const savedTab = localStorage.getItem('portal_active_tab');
+        if (savedTab && ['schedule', 'announcements', 'memories'].includes(savedTab)) {
+            switchTab(savedTab);
         }
     </script>
 </body>

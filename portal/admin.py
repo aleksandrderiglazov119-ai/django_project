@@ -4,7 +4,7 @@ from .models import Lesson, Announcement, Memory
 
 @admin.register(Lesson)
 class LessonAdmin(admin.ModelAdmin):
-    list_display = ('day', 'pair', 'week', 'subject', 'lesson_type', 'room', 'status')
+    list_display = ('week', 'day', 'pair', 'subgroup', 'start_time', 'end_time', 'lesson_type', 'subject', 'room', 'teacher', 'status', 'note')
     list_filter = ('week', 'day', 'status')
 
 
