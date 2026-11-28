@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 
 class Lesson(models.Model):
     DAYS_OF_WEEK = [
-        (0, 'Понедельник')
+        (0, 'Понедельник'),
         (1, 'Вторник'),
         (2, 'Среда'),
         (3, 'Четверг'),
@@ -52,7 +52,7 @@ class Announcement(models.Model):
     body = models.TextField()
     tag = models.CharField(max_length=20, choices=TAG_CHOICES, default='Важно')
     pinned = models.BooleanField(default=False)
-    created_at = models.BooleanField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True)
     read_by = models.ManyToManyField(User, related_name='read_announcements', blank=True)
        
     class Meta:
