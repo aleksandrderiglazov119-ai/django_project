@@ -30,7 +30,9 @@ def index(request):
 
     group_info, _ = GroupInfo.objects.get_or_create(id=1)
     lessons = Lesson.objects.filter(day=day).filter(Q(week='both') | Q(week=week))
-    if subgroup in [1, 2]:
+    if subgroup == 0:
+        lessons = lessons.filter(subgroup=0)
+    elif subgroup in [1, 2]:
         lessons = lessons.filter(Q(subgroup=0) | Q(subgroup=subgroup))
     lessons = lessons.order_by('pair', 'subgroup')
 
@@ -182,13 +184,25 @@ def delete_memory(request, pk):
     return redirect(request.META.get('HTTP_REFERER', 'index'))
 
 
-@login_required
 def toggle_like(request, pk):
-    mem = get_object_or_404(Memory, pk=pk)
-    if request.user in mem.likes.all():
-        mem.likes.remove(request.user)
-    else:
-        mem.likes.add(request.user)
+    if request.method == 'POST':
+        mem = get_object_or_404(Memory, pk=pk)
+        if request.user.is_authenticated:
+            if request.user in mem.likes.all():
+                mem.likes.remove(request.user)
+            else:
+                mem.likes.add(request.user)
+        else:
+            if not request.session.session_key:
+                request.session.create()
+            session_key = request.session.session_key
+            liked_keys = [x for x in mem.session_likes.split(',') if x]
+            if session_key in liked_keys:
+                liked_keys.remove(session_key)
+            else:
+                liked_keys.append(session_key)
+            mem.session_likes = ','.join(liked_keys)
+            mem.save(update_fields=['session_likes'])
     return redirect(request.META.get('HTTP_REFERER', 'index'))
 
 

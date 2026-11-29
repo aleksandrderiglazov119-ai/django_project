@@ -92,6 +92,7 @@ class Memory(models.Model):
     image = models.ImageField(upload_to='memories/%Y/%m/', max_length=500)
     created_at = models.DateTimeField(auto_now_add=True)
     likes = models.ManyToManyField(User, related_name='memory_likes', blank=True)
+    session_likes = models.TextField(blank=True, default='')
     author = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Кто загрузил")
     is_approved = models.BooleanField(default=False, verbose_name="Одобрено старостой")
     
@@ -100,3 +101,8 @@ class Memory(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def total_likes(self):
+        session_list = [x for x in self.session_likes.split(',') if x]
+        return self.likes.count() + len(session_list)
