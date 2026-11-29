@@ -153,7 +153,6 @@ def toggle_read(request, pk):
     return redirect(request.META.get('HTTP_REFERER', 'index'))
 
 
-@login_required
 def add_memory(request):
     if request.method == 'POST':
         form = MemoryForm(request.POST, request.FILES)
