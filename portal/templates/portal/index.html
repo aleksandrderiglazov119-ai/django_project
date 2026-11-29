@@ -350,11 +350,9 @@
                     <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Памятные моменты</h2>
                     <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Фотоархив событий, выездов и студенческой жизни группы</p>
                 </div>
-                {% if user.is_authenticated %}
                 <button type="button" onclick="openModal('modal-add-memory')" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-indigo-500/20 transition cursor-pointer self-start sm:self-auto">
                     <i data-lucide="camera" class="w-4 h-4"></i> Добавить фото
                 </button>
-                {% endif %}
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
