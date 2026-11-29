@@ -5,6 +5,7 @@ from django.contrib.auth import logout
 from django.db.models import Q
 from .models import GroupInfo, Lesson, Announcement, Memory
 from .forms import GroupInfoForm, LessonForm, AnnouncementForm, MemoryForm
+from django.contrib import messages
 
 
 def is_headman(user):
@@ -164,6 +165,13 @@ def add_memory(request):
             mem.save()
             if request.user.is_authenticated:
                 mem.likes.add(request.user)
+
+            if mem.is_approved:
+                messages.success(request, 'Памятный момент добавлен и сразу опубликован.')
+            else:
+                messages.info(request, 'Воспоминание отправлено на модерацию — после проверки старостой оно появится в ленте.')
+        else:
+            messages.error(request, 'Не удалось отправить фото. Проверьте заполнение всех полей и формат изображения.')
     return redirect(request.META.get('HTTP_REFERER', 'index'))
 
 

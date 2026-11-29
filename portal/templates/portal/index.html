@@ -111,6 +111,32 @@
         </div>
     </header>
 
+    <!-- Уведомления о действиях (отправка на модерацию и т.д.) -->
+    {% if messages %}
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 space-y-2.5 fade-in" id="django-messages">
+        {% for message in messages %}
+        <div class="flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl border shadow-sm text-xs sm:text-sm font-semibold
+            {% if message.tags == 'success' %}bg-emerald-50/95 text-emerald-900 border-emerald-200
+            {% elif message.tags == 'error' %}bg-rose-50/95 text-rose-900 border-rose-200
+            {% else %}bg-indigo-50/95 text-indigo-950 border-indigo-200{% endif %}">
+            <div class="flex items-center gap-2.5">
+                {% if message.tags == 'success' %}
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                {% elif message.tags == 'error' %}
+                    <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 shrink-0"></i>
+                {% else %}
+                    <i data-lucide="clock" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+                {% endif %}
+                <span>{{ message }}</span>
+            </div>
+            <button type="button" onclick="this.parentElement.remove()" class="p-1 rounded-lg opacity-60 hover:opacity-100 transition cursor-pointer" title="Закрыть">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
     <!-- Основной контент -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
 
@@ -639,6 +665,15 @@
         if (savedTab && ['schedule', 'announcements', 'memories'].includes(savedTab)) {
             switchTab(savedTab);
         }
+
+        setTimeout(() => {
+            const msgBox = document.getElementById('django-messages');
+            if (msgBox) {
+                msgBox.style.transition = 'opacity 0.4s ease';
+                msgBox.style.opacity = '0';
+                setTimeout(() => msgBox.remove(), 400);
+            }
+        }, 6000);
     </script>
 </body>
 </html>
