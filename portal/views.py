@@ -24,9 +24,9 @@ def index(request):
         day = default_day
 
     try:
-        subgroup = int(request.GET.get('subgroup', 0))
+        subgroup = int(request.GET.get('subgroup', 1))
     except ValueError:
-        subgroup = 0
+        subgroup = 1
 
     group_info, _ = GroupInfo.objects.get_or_create(id=1)
     lessons = Lesson.objects.filter(day=day).filter(Q(week='both') | Q(week=week))
