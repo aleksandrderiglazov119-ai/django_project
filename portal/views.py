@@ -34,7 +34,7 @@ def index(request):
     lessons = lessons.order_by('pair', 'subgroup')
 
     announcements = Announcement.objects.all()
-    if is_headman(request.uesr):
+    if is_headman(request.user):
         memories = Memory.objects.all()
     else:
         memories = Memory.objects.filter(is_approved=True)
