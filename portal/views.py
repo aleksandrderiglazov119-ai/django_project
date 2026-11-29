@@ -158,11 +158,12 @@ def add_memory(request):
         form = MemoryForm(request.POST, request.FILES)
         if form.is_valid():
             mem = form.save(commit=False)
-            mem.author = request.user
-            if is_headman(request.user):
-                mem.is_approved = True
+            if request.user.is_authenticated:
+                mem.author = request.user
+            mem.is_approved = is_headman(request.user)
             mem.save()
-            mem.likes.add(request.user)
+            if request.user.is_authenticated:
+                mem.likes.add(request.user)
     return redirect(request.META.get('HTTP_REFERER', 'index'))
 
 
