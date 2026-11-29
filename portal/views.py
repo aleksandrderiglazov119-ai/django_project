@@ -34,7 +34,10 @@ def index(request):
     lessons = lessons.order_by('pair', 'subgroup')
 
     announcements = Announcement.objects.all()
-    memories = Memory.objects.all()
+    if is_headman(request.uesr):
+        memories = Memory.objects.all()
+    else:
+        memories = Memory.objects.filter(is_approved=True)
 
     unread_count = 0
     if request.user.is_authenticated:
@@ -155,7 +158,11 @@ def add_memory(request):
     if request.method == 'POST':
         form = MemoryForm(request.POST, request.FILES)
         if form.is_valid():
-            mem = form.save()
+            mem = form.save(commit=False)
+            mem.author = request.user
+            if is_headman(request.user):
+                mem.is_approved = True
+            mem.save()
             mem.likes.add(request.user)
     return redirect(request.META.get('HTTP_REFERER', 'index'))
 
@@ -174,4 +181,13 @@ def toggle_like(request, pk):
         mem.likes.remove(request.user)
     else:
         mem.likes.add(request.user)
+    return redirect(request.META.get('HTTP_REFERER', 'index'))
+
+
+@login_required
+def approve_memory(request, pk):
+    if is_headman(request.user) and request.method == 'POST':
+        mem = get_object_or_404(Memory, pk=pk)
+        mem.is_approved = True
+        mem.save()
     return redirect(request.META.get('HTTP_REFERER', 'index'))

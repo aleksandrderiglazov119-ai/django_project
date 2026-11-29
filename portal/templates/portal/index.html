@@ -367,13 +367,31 @@
                             <div class="flex items-center justify-center h-full text-slate-400 text-sm">Нет фото</div>
                         {% endif %}
 
+                        <!-- Плашка "На модерации" -->
+                        {% if not mem.is_approved %}
+                        <div class="absolute top-3 left-3 px-2.5 py-1 bg-amber-500 text-white text-xs font-bold rounded-lg shadow-sm">
+                            На модерации
+                        </div>
+                        {% endif %}
+
+                        <!-- Кнопки управления для старосты -->
                         {% if is_headman %}
-                        <form method="post" action="{% url 'delete_memory' mem.pk %}" class="absolute top-3 right-3">
-                            {% csrf_token %}
-                            <button type="submit" title="Удалить фото" class="p-2 rounded-xl bg-black/55 hover:bg-rose-600 text-white backdrop-blur-xs transition cursor-pointer">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
-                        </form>
+                        <div class="absolute top-3 right-3 flex gap-2">
+                            {% if not mem.is_approved %}
+                            <form method="post" action="{% url 'approve_memory' mem.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" title="Одобрить и опубликовать" class="p-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white transition cursor-pointer shadow-sm">
+                                    <i data-lucide="check" class="w-4 h-4"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                            <form method="post" action="{% url 'delete_memory' mem.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" title="Удалить фото" class="p-2 rounded-xl bg-black/55 hover:bg-rose-600 text-white backdrop-blur-xs transition cursor-pointer shadow-sm">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </form>
+                        </div>
                         {% endif %}
                     </div>
                     <div class="p-6 flex-1 flex flex-col justify-between">
@@ -381,6 +399,9 @@
                             <div class="inline-block px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold mb-2.5 border border-indigo-100">{{ mem.event_date }}</div>
                             <h3 class="text-lg font-extrabold text-slate-900 mb-2 leading-tight">{{ mem.title }}</h3>
                             <p class="text-sm text-slate-600 leading-relaxed mb-4">{{ mem.description }}</p>
+                            {% if mem.author %}
+                            <p class="text-xs text-slate-400 mb-2">Загрузил: {{ mem.author.username }}</p>
+                            {% endif %}
                         </div>
                         <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
                             {% if user.is_authenticated %}

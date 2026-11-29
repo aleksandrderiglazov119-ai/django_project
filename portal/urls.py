@@ -22,4 +22,5 @@ urlpatterns = [
     path('memories/add/', views.add_memory, name='add_memory'),
     path('memories/<int:pk>/delete/', views.delete_memory, name='delete_memory'),
     path('memories/<int:pk>/like/', views.toggle_like, name='toggle_like'),
+    path('memories/<int:pk>/approve/', views.approve_memory, name='approve_memory'),
 ]

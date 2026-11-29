@@ -92,7 +92,9 @@ class Memory(models.Model):
     image = models.ImageField(upload_to='memories/%Y/%m/')
     created_at = models.DateTimeField(auto_now_add=True)
     likes = models.ManyToManyField(User, related_name='memory_likes', blank=True)
-
+    author = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Кто загрузил")
+    is_approved = models.BooleanField(default=False, verbose_name="Одобрено старостой")
+    
     class Meta:
         ordering = ['-created_at']
 
