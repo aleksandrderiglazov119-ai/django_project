@@ -181,23 +181,20 @@
                     <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Расписание занятий</h2>
                     <p class="text-xs sm:text-sm text-slate-500 mt-1 font-medium">Выберите неделю, день и подгруппу для просмотра</p>
                 </div>
-                
+
                 <div class="flex flex-col sm:flex-row flex-wrap items-center gap-3">
                     <!-- Переключатель недель -->
                     <div class="inline-flex p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/70 shadow-inner">
-                        <a href="?week=numerator&day={{ selected_day }}&subgroup={{ selected_subgroup }}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all {% if selected_week == 'numerator' %}bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/25{% else %}text-slate-600 hover:text-slate-900{% endif %}">Числитель</a>
-                        <a href="?week=denominator&day={{ selected_day }}&subgroup={{ selected_subgroup }}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all {% if selected_week == 'denominator' %}bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/25{% else %}text-slate-600 hover:text-slate-900{% endif %}">Знаменатель</a>
+                        <a href="?week=numerator&day={{ selected_day }}&subgroup={{ selected_subgroup }}" data-filter-week="numerator" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all {% if selected_week == 'numerator' %}bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/25{% else %}text-slate-600 hover:text-slate-900{% endif %}">Числитель</a>
+                        <a href="?week=denominator&day={{ selected_day }}&subgroup={{ selected_subgroup }}" data-filter-week="denominator" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all {% if selected_week == 'denominator' %}bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/25{% else %}text-slate-600 hover:text-slate-900{% endif %}">Знаменатель</a>
                     </div>
 
                     <!-- Жестко прописанный переключатель подгрупп -->
                     <div class="inline-flex p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/70 shadow-inner">
-                      <!--<a href="?week={{ selected_week }}&day={{ selected_day }}&subgroup=0" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all {% if selected_subgroup == 0 %}bg-white text-indigo-700 shadow-sm{% else %}text-slate-600 hover:text-slate-900{% endif %}">
-                            Вся группа -->
-                        </a>
-                        <a href="?week={{ selected_week }}&day={{ selected_day }}&subgroup=1" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all {% if selected_subgroup == 1 %}bg-white text-indigo-700 shadow-sm{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+                        <a href="?week={{ selected_week }}&day={{ selected_day }}&subgroup=1" data-filter-subgroup="1" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all {% if selected_subgroup == 1 %}bg-white text-indigo-700 shadow-sm{% else %}text-slate-600 hover:text-slate-900{% endif %}">
                             1 подгруппа
                         </a>
-                        <a href="?week={{ selected_week }}&day={{ selected_day }}&subgroup=2" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all {% if selected_subgroup == 2 %}bg-white text-indigo-700 shadow-sm{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+                        <a href="?week={{ selected_week }}&day={{ selected_day }}&subgroup=2" data-filter-subgroup="2" data-filter-subgroup-btn class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all {% if selected_subgroup == 2 %}bg-white text-indigo-700 shadow-sm{% else %}text-slate-600 hover:text-slate-900{% endif %}">
                             2 подгруппа
                         </a>
                     </div>
@@ -213,14 +210,14 @@
             <!-- Дни недели -->
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
                 {% for day_code, day_name in days %}
-                <a href="?week={{ selected_week }}&day={{ day_code }}&subgroup={{ selected_subgroup }}" class="flex items-center justify-center py-4 px-2 rounded-2xl border transition-all duration-200 {% if selected_day == day_code %}bg-gradient-to-br from-indigo-600 via-brand-600 to-purple-600 text-white border-transparent shadow-lg shadow-indigo-500/25 scale-[1.02]{% else %}bg-white/90 text-slate-700 border-white hover:border-indigo-200 hover:bg-indigo-50/40 shadow-xs{% endif %}">
+                <a href="?week={{ selected_week }}&day={{ day_code }}&subgroup={{ selected_subgroup }}" data-filter-day="{{ day_code }}" class="flex items-center justify-center py-4 px-2 rounded-2xl border transition-all duration-200 {% if selected_day == day_code %}bg-gradient-to-br from-indigo-600 via-brand-600 to-purple-600 text-white border-transparent shadow-lg shadow-indigo-500/25 scale-[1.02]{% else %}bg-white/90 text-slate-700 border-white hover:border-indigo-200 hover:bg-indigo-50/40 shadow-xs{% endif %}">
                     <span class="text-sm sm:text-base font-bold">{{ day_name }}</span>
                 </a>
                 {% endfor %}
             </div>
 
             <!-- Список пар -->
-            <div class="space-y-4">
+            <div id="lessons-list" class="space-y-4">
                 {% for lesson in lessons %}
                 <div class="hover-card relative overflow-hidden rounded-3xl border p-5 sm:p-6 shadow-sm
                     {% if lesson.status == 'cancelled' %}border-rose-200 bg-rose-50/60
@@ -489,7 +486,7 @@
                         {% endfor %}
                     </select>
                 </div>
-                
+
                 <div class="grid grid-cols-3 gap-2.5">
                     <input type="number" name="pair" min="1" max="6" value="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Пара (1-6)">
                     <input type="text" name="start_time" value="08:30" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-center" placeholder="Начало">
@@ -537,7 +534,7 @@
                         {% for code, name in days %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
                     </select>
                 </div>
-                
+
                 <div class="grid grid-cols-3 gap-2.5">
                     <input id="edit-pair" type="number" name="pair" min="1" max="6" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
                     <input id="edit-start_time" type="text" name="start_time" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-center">
@@ -636,11 +633,11 @@
             document.getElementById('edit-teacher').value = teacher;
             document.getElementById('edit-status').value = status;
             document.getElementById('edit-note').value = note;
-            
+
             document.getElementById('edit-subgroup').value = subgroup;
             document.getElementById('edit-start_time').value = start_time;
             document.getElementById('edit-end_time').value = end_time;
-            
+
             openModal('modal-edit-lesson');
         }
 
@@ -672,6 +669,83 @@
                 setTimeout(() => msgBox.remove(), 400);
             }
         }, 6000);
+
+        let currentWeek = "{{ selected_week }}";
+        let currentDay = "{{ selected_day }}";
+        let currentSubgroup = "{{ selected_subgroup }}";
+
+        function updateScheduleButtons() {
+            document.querySelectorAll('[data-filter-week]').forEach(el => {
+                const active = el.getAttribute('data-filter-week') === currentWeek;
+                el.className = active
+                    ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/25 cursor-pointer'
+                    : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900 cursor-pointer';
+            });
+
+            document.querySelectorAll('[data-filter-subgroup]').forEach(el => {
+                const active = el.getAttribute('data-filter-subgroup') === currentSubgroup;
+                el.className = active
+                    ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-indigo-700 shadow-sm cursor-pointer'
+                    : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900 cursor-pointer';
+            });
+
+            document.querySelectorAll('[data-filter-day]').forEach(el => {
+                const active = el.getAttribute('data-filter-day') === currentDay;
+                el.className = active
+                    ? 'flex items-center justify-center py-4 px-2 rounded-2xl border transition-all duration-200 bg-gradient-to-br from-indigo-600 via-brand-600 to-purple-600 text-white border-transparent shadow-lg shadow-indigo-500/25 scale-[1.02] cursor-pointer'
+                    : 'flex items-center justify-center py-4 px-2 rounded-2xl border transition-all duration-200 bg-white/90 text-slate-700 border-white hover:border-indigo-200 hover:bg-indigo-50/40 shadow-xs cursor-pointer';
+            });
+        }
+
+        async function fetchScheduleWithoutReload(week, day, subgroup) {
+            currentWeek = String(week);
+            currentDay = String(day);
+            currentSubgroup = String(subgroup);
+            updateScheduleButtons();
+
+            const params = new URLSearchParams({
+                week: currentWeek,
+                day: currentDay,
+                subgroup: currentSubgroup
+            });
+            const newUrl = `?${params.toString()}`;
+            history.replaceState(null, '', newUrl);
+
+            const resp = await fetch(newUrl, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            if (!resp.ok) return;
+
+            const html = await resp.text();
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const newList = doc.getElementById('lessons-list');
+            const currentList = document.getElementById('lessons-list');
+            if (newList && currentList) {
+                currentList.innerHTML = newList.innerHTML;
+                lucide.createIcons();
+            }
+        }
+
+        document.querySelectorAll('[data-filter-week]').forEach(el => {
+            el.addEventListener('click', e => {
+                e.preventDefault();
+                fetchScheduleWithoutReload(el.getAttribute('data-filter-week'), currentDay, currentSubgroup);
+            });
+        });
+
+        document.querySelectorAll('[data-filter-subgroup]').forEach(el => {
+            el.addEventListener('click', e => {
+                e.preventDefault();
+                fetchScheduleWithoutReload(currentWeek, currentDay, el.getAttribute('data-filter-subgroup'));
+            });
+        });
+
+        document.querySelectorAll('[data-filter-day]').forEach(el => {
+            el.addEventListener('click', e => {
+                e.preventDefault();
+                fetchScheduleWithoutReload(currentWeek, el.getAttribute('data-filter-day'), currentSubgroup);
+            });
+        });
     </script>
 </body>
 </html>
