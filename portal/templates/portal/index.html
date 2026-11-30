@@ -41,7 +41,7 @@
         .hover-card:hover { transform: translateY(-4px); box-shadow: 0 20px 35px -12px rgba(79, 70, 229, 0.14); }
     </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900 overflow-x-hidden">
 
     <!-- Шапка -->
     <header class="sticky top-0 z-40 glass-panel border-b border-white/80 shadow-sm">
@@ -315,17 +315,17 @@
 
             <div class="grid grid-cols-1 gap-4">
                 {% for ann in announcements %}
-                <article class="hover-card bg-white/95 rounded-3xl border {% if ann.pinned %}border-indigo-200 shadow-md shadow-indigo-500/5{% else %}border-white shadow-sm{% endif %} p-6 sm:p-7 relative overflow-hidden">
+                <article class="min-w-0 hover-card bg-white/95 rounded-3xl border {% if ann.pinned %}border-indigo-200 shadow-md shadow-indigo-500/5{% else %}border-white shadow-sm{% endif %} p-6 sm:p-7 relative overflow-hidden">
                     <div class="absolute left-0 top-0 bottom-0 w-1.5 {% if ann.pinned %}bg-gradient-to-b from-indigo-500 to-purple-600{% else %}bg-slate-300{% endif %}"></div>
-                    <div class="flex items-start justify-between gap-3 mb-3 pl-2">
-                        <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-start justify-between gap-3 mb-3 pl-2 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2 min-w-0">
                             <span class="px-3 py-1 rounded-lg text-xs font-bold border {% if ann.tag == 'Важно' %}bg-rose-50 text-rose-700 border-rose-200{% elif ann.tag == 'Дедлайн' %}bg-amber-50 text-amber-800 border-amber-200{% else %}bg-blue-50 text-blue-700 border-blue-200{% endif %}">{{ ann.tag }}</span>
                             {% if ann.pinned %}<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100"><i data-lucide="pin" class="w-3.5 h-3.5"></i> Закреплено</span>{% endif %}
                             <span class="text-xs font-medium text-slate-400">{{ ann.created_at|date:"d.m.Y H:i" }}</span>
                         </div>
 
                         {% if is_headman %}
-                        <div class="flex items-center gap-1">
+                        <div class="flex items-center gap-1 shrink-0">
                             <form method="post" action="{% url 'toggle_pin_announcement' ann.pk %}">
                                 {% csrf_token %}
                                 <button type="submit" title="Закрепить / открепить" class="p-2 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer">
@@ -342,9 +342,9 @@
                         {% endif %}
                     </div>
 
-                    <div class="pl-2">
-                        <h3 class="text-lg font-extrabold text-slate-900 mb-2">{{ ann.title }}</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-line mb-5">{{ ann.body }}</p>
+                    <div class="pl-2 min-w-0">
+                        <h3 class="text-lg font-extrabold text-slate-900 mb-2 break-words">{{ ann.title }}</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-line break-words mb-5">{{ ann.body }}</p>
 
                         <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
                             <span class="text-xs text-slate-500">Ознакомились: <strong class="text-slate-900">{{ ann.read_by.count }}</strong> чел.</span>
@@ -672,3 +672,4 @@
     </script>
 </body>
 </html>
+```[cite: 4]
